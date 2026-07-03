@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>購屋問卷・後台管理</title>
+<style>
+  :root{
+    --navy:#0f2342; --navy2:#1d3a63; --gold:#c8a24a; --gold-soft:#e9d9a8;
+    --bg:#eef1f5; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --line:#e2e6ec;
+    --ok:#2e7d52; --warn:#c9821a; --bad:#c0392b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 22px;
+    border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  header h1{font-size:19px;letter-spacing:1px}header h1 small{color:var(--gold-soft);font-weight:400;font-size:12px;letter-spacing:2px;display:block}
+  header .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:9px 15px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+  /* setup */
+  .setup{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:520px;margin:50px auto}
+  .setup h2{font-size:18px;color:var(--navy);margin-bottom:6px}
+  .setup p{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .setup label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+  .setup input{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;font-size:14px;font-family:inherit}
+  .setup .btn{width:100%;margin-top:18px;padding:13px}
+  .setup .err{color:var(--bad);font-size:13px;margin-top:10px;display:none}
+  .setup .remember{font-size:12.5px;color:var(--muted);margin-top:10px;display:flex;gap:6px;align-items:center}
+  /* dashboard */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-left:4px solid var(--gold)}
+  .stat-card .n{font-size:28px;font-weight:800;color:var(--navy)}
+  .stat-card .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .filters .grp{display:flex;align-items:center;gap:7px;font-size:13px}
+  .filters select,.filters input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:inherit}
+  .filters .grp b{color:var(--muted);font-weight:600}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  th{background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;padding:11px 10px;text-align:left;white-space:nowrap}
+  td{padding:11px 10px;font-size:13.5px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#f8f9fb}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+  .t-full{background:#e8f0fb;color:#1d4e89}.t-quick{background:#fdf2e3;color:#c9821a}
+  .t-need{background:#e7f5ee;color:var(--ok)}.t-noneed{background:#f0f1f3;color:var(--muted)}
+  .t-want{background:#fbeae8;color:var(--bad)}.t-nowant{background:#f0f1f3;color:var(--muted)}
+  .contact-cell b{display:block}.contact-cell span{color:var(--muted);font-size:12.5px}
+  .stsel{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .stsel.done{background:#e7f5ee;border-color:#bfe3cf;color:var(--ok);font-weight:700}
+  .stsel.todo{background:#fff8e6;border-color:var(--gold-soft);color:#9a6c12;font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:50px;font-size:14px}
+  .loading{text-align:center;color:var(--muted);padding:50px}
+  .detail-link{color:#1d4e89;cursor:pointer;font-size:12px;text-decoration:underline}.del-link{color:#c0392b;cursor:pointer;font-size:12px;text-decoration:underline;margin-left:10px}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(15,35,66,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+  .modal.show{display:flex}
+  .modal .box{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:22px}
+  .modal h3{color:var(--navy);margin-bottom:12px}
+  .modal .kv{font-size:13.5px;margin-bottom:6px}.modal .kv b{color:var(--muted);font-weight:600;display:inline-block;min-width:90px}
+  .modal pre{background:#f5f6f8;border-radius:8px;padding:12px;font-size:11.5px;overflow:auto;margin-top:10px;white-space:pre-wrap;word-break:break-all}
+  .modal .close{float:right;cursor:pointer;color:var(--muted);font-size:22px;line-height:1}
+  @media(max-width:760px){table,thead,tbody,th,td,tr{display:block}thead{display:none}
+    td{border:none;padding:5px 14px}tr{border-bottom:1px solid var(--line);padding:8px 0;display:block}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<!-- 登入/設定 -->
+<div id="setup" class="setup">
+  <h2>後台登入</h2>
+  <p>輸入你的 Apps Script 部署網址與管理密碼，即可載入所有問卷留資。</p>
+  <label>Apps Script 部署網址</label>
+  <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/XXXX/exec">
+  <label>管理密碼（Apps Script 中設定的 ADMIN_KEY）</label>
+  <input type="password" id="cfg-key" placeholder="你的密碼">
+  <label class="remember"><input type="checkbox" id="cfg-remember" checked> 記住此裝置（存於瀏覽器，免再次輸入）</label>
+  <button class="btn" id="btn-login">登入後台</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<!-- 後台主畫面 -->
+<div id="dash" style="display:none">
+  <header>
+    <h1>購屋問卷後台<small>QUESTIONNAIRE ADMIN</small></h1>
+    <div class="tools">
+      <button class="btn ghost" id="btn-refresh">↻ 重新整理</button>
+      <button class="btn" id="btn-csv">⬇ 匯出 CSV</button>
+      <button class="btn" id="btn-xlsx">⬇ 匯出 Excel</button>
+      <button class="btn ghost" id="btn-delsel">🗑 刪除勾選</button>
+      <button class="btn ghost" id="btn-logout">登出</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="cards" id="cards"></div>
+    <div class="filters">
+      <div class="grp"><b>版本</b>
+        <select id="f-ver"><option value="">全部</option><option>完整版</option><option>快速版</option></select></div>
+      <div class="grp"><b>買屋需求</b>
+        <select id="f-need"><option value="">全部</option><option value="有">有需求</option><option value="無">無/考慮</option></select></div>
+      <div class="grp"><b>希望聯繫</b>
+        <select id="f-want"><option value="">全部</option><option value="希望">希望</option><option value="不需要">不需要</option></select></div>
+      <div class="grp"><b>處理狀態</b>
+        <select id="f-status"><option value="">全部</option><option>未處理</option><option>已聯繫</option></select></div>
+      <div class="grp"><b>搜尋</b>
+        <input type="text" id="f-search" placeholder="姓名 / 電話 / LINE"></div>
+    </div>
+    <div id="tableWrap"><div class="loading">載入中…</div></div>
+  </div>
+</div>
+
+<!-- 詳情 modal -->
+<div class="modal" id="modal"><div class="box"><span class="close" id="mClose">×</span><div id="mBody"></div></div></div>
+
+<script>
+let CFG={url:'',key:''};
+let ROWS=[];
+
+// restore saved login
+try{const s=JSON.parse(localStorage.getItem('houseAdminCfg')||'null');
+  if(s&&s.url){document.getElementById('cfg-url').value=s.url;document.getElementById('cfg-key').value=s.key||'';}}catch(e){}
+
+document.getElementById('btn-login').onclick=login;
+document.getElementById('cfg-key').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+
+async function login(){
+  const url=document.getElementById('cfg-url').value.trim();
+  const key=document.getElementById('cfg-key').value.trim();
+  const err=document.getElementById('loginErr');err.style.display='none';
+  if(url.indexOf('script.google')<0){err.textContent='請輸入正確的 Apps Script 部署網址。';err.style.display='block';return;}
+  if(!key){err.textContent='請輸入管理密碼。';err.style.display='block';return;}
+  CFG={url,key};
+  document.getElementById('btn-login').textContent='登入中…';
+  const ok=await loadData();
+  document.getElementById('btn-login').textContent='登入後台';
+  if(ok){
+    if(document.getElementById('cfg-remember').checked) localStorage.setItem('houseAdminCfg',JSON.stringify(CFG));
+    document.getElementById('setup').style.display='none';
+    document.getElementById('dash').style.display='block';
+  }else{err.textContent='載入失敗：網址或密碼錯誤，或後端尚未部署。';err.style.display='block';}
+}
+
+async function loadData(){
+  try{
+    const res=await fetch(CFG.url+'?action=list&key='+encodeURIComponent(CFG.key));
+    const data=await res.json();
+    if(!data.ok)return false;
+    ROWS=data.rows||[];render();return true;
+  }catch(e){return false;}
+}
+
+function needIsYes(v){return (v||'').indexOf('有')===0;}
+function wantIsYes(v){return (v||'').indexOf('希望')===0;}
+
+function render(){
+  // stats
+  const total=ROWS.length;
+  const needY=ROWS.filter(r=>needIsYes(r.hasNeed)).length;
+  const wantY=ROWS.filter(r=>wantIsYes(r.wantContact)).length;
+  const todo=ROWS.filter(r=>(r.status||'未處理')!=='已聯繫').length;
+  document.getElementById('cards').innerHTML=
+    card(total,'總留資筆數')+card(needY,'有買屋需求')+card(wantY,'希望業務聯繫')+card(todo,'尚未處理');
+  applyFilters();
+}
+function card(n,l){return `<div class="stat-card"><div class="n">${n}</div><div class="l">${l}</div></div>`;}
+
+['f-ver','f-need','f-want','f-status'].forEach(id=>document.getElementById(id).onchange=applyFilters);
+document.getElementById('f-search').oninput=applyFilters;
+
+function applyFilters(){
+  const fv=document.getElementById('f-ver').value;
+  const fn=document.getElementById('f-need').value;
+  const fw=document.getElementById('f-want').value;
+  const fs=document.getElementById('f-status').value;
+  const q=document.getElementById('f-search').value.trim().toLowerCase();
+  let rows=ROWS.filter(r=>{
+    if(fv&&r.version!==fv)return false;
+    if(fn==='有'&&!needIsYes(r.hasNeed))return false;
+    if(fn==='無'&&needIsYes(r.hasNeed))return false;
+    if(fw==='希望'&&!wantIsYes(r.wantContact))return false;
+    if(fw==='不需要'&&wantIsYes(r.wantContact))return false;
+    if(fs&&(r.status||'未處理')!==fs)return false;
+    if(q){const blob=((r.name||'')+(r.phone||'')+(r.line||'')).toLowerCase();if(blob.indexOf(q)<0)return false;}
+    return true;
+  });
+  rows.sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  drawTable(rows);
+}
+
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmtDate(d){if(!d)return '';const t=new Date(d);if(isNaN(t))return esc(d);
+  const p=n=>String(n).padStart(2,'0');return `${t.getFullYear()}/${p(t.getMonth()+1)}/${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`;}
+
+function drawTable(rows){
+  const w=document.getElementById('tableWrap');
+  if(!rows.length){w.innerHTML='<div class="empty">目前沒有符合條件的留資。</div>';return;}
+  let html='<table><thead><tr><th><input type="checkbox" id="chkAll"></th><th>時間</th><th>版本</th><th>聯絡人</th><th>買屋需求</th><th>希望聯繫</th><th>檢查摘要</th><th>處理狀態</th><th></th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    const idx=ROWS.indexOf(r);
+    const verCls=r.version==='完整版'?'t-full':'t-quick';
+    const needCls=needIsYes(r.hasNeed)?'t-need':'t-noneed';
+    const wantCls=wantIsYes(r.wantContact)?'t-want':'t-nowant';
+    const st=r.status||'未處理';
+    html+=`<tr>
+      <td><input type="checkbox" class="rowchk" data-id="${esc(r.id)}"></td><td>${fmtDate(r.timestamp)}</td>
+      <td><span class="tag ${verCls}">${esc(r.version)}</span></td>
+      <td class="contact-cell"><b>${esc(r.name)}</b>
+        ${r.phone?'<span>📞 '+esc(r.phone)+'</span>':''}
+        ${r.line?'<span>💬 '+esc(r.line)+'</span>':''}</td>
+      <td><span class="tag ${needCls}">${esc(r.hasNeed)||'—'}</span></td>
+      <td><span class="tag ${wantCls}">${esc(r.wantContact)||'—'}</span></td>
+      <td>${esc(r.summary)}${r.score!==''&&r.score!=null?'':''}</td>
+      <td><select class="stsel ${st==='已聯繫'?'done':'todo'}" data-id="${esc(r.id)}">
+        <option ${st==='未處理'?'selected':''}>未處理</option>
+        <option ${st==='已聯繫'?'selected':''}>已聯繫</option></select></td>
+      <td><span class="detail-link" data-idx="${idx}">明細</span><span class="del-link" data-id="${esc(r.id)}">刪除</span></td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  w.innerHTML=html;
+  w.querySelectorAll('.stsel').forEach(sel=>sel.onchange=()=>updateStatus(sel.dataset.id,sel.value,sel));
+  w.querySelectorAll('.detail-link').forEach(d=>d.onclick=()=>openDetail(ROWS[+d.dataset.idx]));
+  w.querySelectorAll('.del-link').forEach(d=>d.onclick=()=>deleteRow(d.dataset.id));
+  var chkAll=document.getElementById('chkAll');if(chkAll){chkAll.onclick=function(){w.querySelectorAll('.rowchk').forEach(c=>c.checked=chkAll.checked);};}
+}
+
+async function updateStatus(id,status,el){
+  el.disabled=true;
+  const r=ROWS.find(x=>x.id===id);if(r)r.status=status;
+  el.className='stsel '+(status==='已聯繫'?'done':'todo');
+  try{
+    await fetch(CFG.url,{method:'POST',body:JSON.stringify({action:'update',key:CFG.key,id,status}),redirect:'follow'});
+  }catch(e){alert('狀態更新失敗，請稍後再試。');}
+  el.disabled=false;
+  const total=ROWS.length,needY=ROWS.filter(r=>needIsYes(r.hasNeed)).length,
+    wantY=ROWS.filter(r=>wantIsYes(r.wantContact)).length,todo=ROWS.filter(r=>(r.status||'未處理')!=='已聯繫').length;
+  document.getElementById('cards').innerHTML=card(total,'總留資筆數')+card(needY,'有買屋需求')+card(wantY,'希望業務聯繫')+card(todo,'尚未處理');
+}
+
+async function deleteRow(id){ if(!confirm('確定要刪除這筆留資嗎？此動作無法復原。'))return; try{ await fetch(CFG.url,{method:'POST',body:JSON.stringify({action:'delete',key:CFG.key,id:id}),redirect:'follow'}); ROWS=ROWS.filter(x=>x.id!==id); render(); }catch(e){ alert('刪除失敗，請稍後再試。'); } }
+function openDetail(r){
+  let detail='';
+  try{const d=typeof r.details==='string'?JSON.parse(r.details):r.details;detail=JSON.stringify(d,null,2);}catch(e){detail=r.details||'';}
+  document.getElementById('mBody').innerHTML=`<h3>${esc(r.name)} 的留資明細</h3>
+    <div class="kv"><b>時間</b>${fmtDate(r.timestamp)}</div>
+    <div class="kv"><b>版本</b>${esc(r.version)}</div>
+    <div class="kv"><b>電話</b>${esc(r.phone)||'—'}</div>
+    <div class="kv"><b>LINE</b>${esc(r.line)||'—'}</div>
+    <div class="kv"><b>買屋需求</b>${esc(r.hasNeed)||'—'}</div>
+    <div class="kv"><b>希望聯繫</b>${esc(r.wantContact)||'—'}</div>
+    <div class="kv"><b>檢查摘要</b>${esc(r.summary)||'—'}</div>
+    <div class="kv"><b>評分</b>${(r.score!==''&&r.score!=null)?esc(r.score)+' / 100':'—'}</div>
+    <div class="kv"><b>逐項作答</b></div><pre>${esc(detail)}</pre>`;
+  document.getElementById('modal').classList.add('show');
+}
+document.getElementById('mClose').onclick=()=>document.getElementById('modal').classList.remove('show');
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')document.getElementById('modal').classList.remove('show');};
+
+document.getElementById('btn-xlsx').onclick=function(){ if(typeof XLSX==='undefined'){alert('Excel 元件尚在載入，請稍候再試（或先用匯出 CSV）。');return;} var head=['時間','版本','姓名','電話','LINE','買屋需求','希望聯繫','檢查摘要','評分','處理狀態']; var rows=[head].concat(ROWS.map(function(r){return [fmtDate(r.timestamp),r.version,r.name,r.phone,r.line,r.hasNeed,r.wantContact,r.summary,r.score,(r.status||'未處理')];})); var ws=XLSX.utils.aoa_to_sheet(rows);var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'留資'); XLSX.writeFile(wb,'購屋問卷留資_'+new Date().toISOString().slice(0,10)+'.xlsx'); };
+document.getElementById('btn-delsel').onclick=async function(){ var ids=[].slice.call(document.querySelectorAll('.rowchk:checked')).map(function(c){return c.dataset.id;}); if(!ids.length){alert('請先勾選要刪除的留資。');return;} if(!confirm('確定刪除勾選的 '+ids.length+' 筆？此動作無法復原。'))return; this.disabled=true;this.textContent='刪除中…'; for(var i=0;i<ids.length;i++){try{await fetch(CFG.url,{method:'POST',body:JSON.stringify({action:'delete',key:CFG.key,id:ids[i]}),redirect:'follow'});}catch(e){}} ROWS=ROWS.filter(function(r){return ids.indexOf(r.id)<0;});this.disabled=false;this.textContent='🗑 刪除勾選';render(); };
+document.getElementById('btn-refresh').onclick=async function(){this.textContent='載入中…';await loadData();this.textContent='↻ 重新整理';};
+document.getElementById('btn-logout').onclick=()=>{localStorage.removeItem('houseAdminCfg');location.reload();};
+
+document.getElementById('btn-csv').onclick=function(){
+  const head=['時間','版本','姓名','電話','LINE','買屋需求','希望聯繫','檢查摘要','評分','處理狀態'];
+  const lines=[head.join(',')];
+  ROWS.forEach(r=>{
+    const row=[fmtDate(r.timestamp),r.version,r.name,r.phone,r.line,r.hasNeed,r.wantContact,r.summary,r.score,(r.status||'未處理')]
+      .map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"');
+    lines.push(row.join(','));
+  });
+  const blob=new Blob(["﻿"+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='購屋問卷留資_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+};
+</script>
+</body>
+</html>

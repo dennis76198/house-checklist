@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>購屋檢查表・完整版</title>
+<style>
+  :root{
+    --navy:#0f2342; --navy2:#1d3a63; --gold:#c8a24a; --gold-soft:#e9d9a8;
+    --bg:#eef1f5; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --line:#e2e6ec;
+    --ok:#2e7d52; --warn:#c9821a; --bad:#c0392b; --na:#9aa3af;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;-webkit-text-size-adjust:100%}
+  a{color:inherit}
+  .wrap{max-width:920px;margin:0 auto;padding:0 16px 80px}
+  /* header */
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;
+    padding:34px 20px 28px;text-align:center;border-bottom:3px solid var(--gold)}
+  header .badge{display:inline-block;font-size:12px;letter-spacing:3px;color:var(--gold-soft);
+    border:1px solid rgba(200,162,74,.5);border-radius:20px;padding:4px 14px;margin-bottom:12px}
+  header h1{font-size:25px;font-weight:700;letter-spacing:1px}
+  header p{color:#c7d2e2;font-size:14px;margin-top:8px}
+  .switch{margin-top:16px;display:inline-flex;background:rgba(255,255,255,.08);border-radius:30px;padding:4px}
+  .switch a{font-size:13px;padding:7px 18px;border-radius:30px;text-decoration:none;color:#c7d2e2}
+  .switch a.on{background:var(--gold);color:var(--navy);font-weight:700}
+  /* sticky progress */
+  .stat{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;
+    display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:10px;font-size:13px;
+    box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .stat span{display:flex;align-items:center;gap:6px}
+  .stat b{font-size:16px}
+  .chip{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .c-ok{background:#4cd081}.c-warn{background:#f0b34d}.c-bad{background:#ef7468}.c-all{background:var(--gold)}
+  /* category */
+  .cat{margin-top:26px}
+  .cat-h{background:var(--navy2);color:#fff;padding:11px 16px;border-radius:10px 10px 0 0;
+    font-weight:700;font-size:16px;border-left:5px solid var(--gold)}
+  .item{background:var(--card);border:1px solid var(--line);border-top:none;padding:14px 16px}
+  .item:last-child{border-radius:0 0 10px 10px}
+  .item .top{display:flex;gap:10px;align-items:flex-start}
+  .num{flex:none;width:26px;height:26px;background:var(--navy);color:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:2px}
+  .item h3{font-size:15.5px;font-weight:600}
+  .meta{font-size:13px;color:var(--muted);margin-top:5px;padding-left:36px}
+  .meta b{color:#374151;font-weight:600}
+  .meta .how{margin-top:3px}
+  .opts{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0 36px}
+  .opt{font-size:13px;border:1.5px solid var(--line);background:#fafbfc;border-radius:8px;
+    padding:6px 12px;cursor:pointer;user-select:none;transition:.12s;white-space:nowrap}
+  .opt:hover{border-color:var(--gold)}
+  .opt.sel-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .opt.sel-warn{background:var(--warn);border-color:var(--warn);color:#fff}
+  .opt.sel-bad{background:var(--bad);border-color:var(--bad);color:#fff}
+  .opt.sel-na{background:var(--na);border-color:var(--na);color:#fff}
+  .note{margin:9px 0 0 36px}
+  .note input{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit}
+  .note input::placeholder{color:#b6bcc6}
+  /* score */
+  .score{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .score .hd{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:14px 18px;font-weight:700}
+  .score .hd small{display:block;color:#c7d2e2;font-weight:400;font-size:12.5px;margin-top:3px}
+  .srow{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
+  .srow .lbl{flex:none;width:84px;font-weight:600;font-size:14.5px}
+  .srow .ref{flex:1;font-size:12.5px;color:var(--muted)}
+  .srow .inp{flex:none;display:flex;align-items:center;gap:6px}
+  .srow .inp input{width:62px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:15px;font-family:inherit}
+  .srow .inp span{font-size:13px;color:var(--muted)}
+  .total{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:#f8f9fb}
+  .total .t-num{font-size:30px;font-weight:800;color:var(--navy)}
+  .total .t-num small{font-size:15px;color:var(--muted);font-weight:500}
+  .cover{margin:0 18px 12px;font-size:12.5px;color:var(--muted)}
+  .verdict{margin:0 18px 14px;padding:13px 16px;border-radius:10px;font-weight:600;font-size:15px;text-align:center}
+  .advice{margin:0 18px 18px;display:flex;flex-direction:column;gap:12px}
+  .adv-tips,.adv-risk{border-radius:10px;padding:13px 15px;font-size:13.5px;line-height:1.7}
+  .adv-tips{background:#f3f6fb;border:1px solid #e1e8f2}
+  .adv-tips b,.adv-risk b{display:block;margin-bottom:6px;font-size:14px;color:var(--navy)}
+  .adv-tips ul,.adv-risk ul{margin:0;padding-left:20px}
+  .adv-tips li,.adv-risk li{margin:4px 0}
+  .adv-risk{background:#fdeceb;border:1px solid #f3c9c4}
+  .adv-risk b{color:#a5281b}
+  /* contact */
+  .contact{margin-top:30px;background:var(--card);border:2px solid var(--gold);border-radius:12px;overflow:hidden}
+  .contact .hd{background:linear-gradient(135deg,#173255,var(--navy2));color:#fff;padding:16px 18px}
+  .contact .hd h2{font-size:18px}
+  .contact .hd p{color:#c7d2e2;font-size:13px;margin-top:4px}
+  .form{padding:18px}
+  .fg{margin-bottom:15px}
+  .fg label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .fg label .req{color:var(--bad)}
+  .fg input[type=text],.fg input[type=tel]{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:15px;font-family:inherit}
+  .radios{display:flex;gap:8px;flex-wrap:wrap}
+  .radios label{flex:1;min-width:90px;border:1.5px solid var(--line);border-radius:9px;padding:10px;text-align:center;
+    font-size:14px;font-weight:500;cursor:pointer;margin:0;background:#fafbfc;transition:.12s}
+  .radios input{display:none}
+  .radios input:checked+span{color:var(--navy)}
+  .radios label.checked{border-color:var(--gold);background:#fbf6e7;font-weight:700}
+  .submit{width:100%;background:var(--gold);color:var(--navy);border:none;border-radius:10px;
+    padding:15px;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:1px;font-family:inherit}
+  .submit:disabled{opacity:.6;cursor:not-allowed}
+  .msg{margin-top:12px;padding:12px;border-radius:9px;font-size:14px;text-align:center;display:none}
+  .msg.ok{display:block;background:#e7f5ee;color:var(--ok)}
+  .msg.err{display:block;background:#fbeae8;color:var(--bad)}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:34px;line-height:1.9}
+  footer .brand{color:var(--navy);font-weight:700;font-size:14px}
+  .notice{background:#fff8e6;border:1px solid var(--gold-soft);border-radius:10px;padding:12px 14px;
+    font-size:12.5px;color:#7a5c1e;margin-top:18px}
+  @media(max-width:560px){
+    header h1{font-size:21px}
+    .srow{flex-wrap:wrap}.srow .ref{flex-basis:100%;order:3}
+    .meta,.opts,.note{padding-left:0;margin-left:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">完 整 版 ・ 逐 項 把 關</div>
+  <h1>購屋檢查表</h1>
+  <p>7 大面向 53 項　＋　自動評分　＋　專人諮詢</p>
+  <div class="switch">
+    <a href="full.html" target="_top" class="on">完整版</a>
+    <a href="quick.html" target="_top">快速版</a>
+  </div>
+</header>
+
+<div class="stat">
+  <span><i class="chip c-all"></i>總項目 <b id="s-all">53</b></span>
+  <span><i class="chip c-ok"></i>良好 <b id="s-ok">0</b></span>
+  <span><i class="chip c-warn"></i>待確認 <b id="s-warn">0</b></span>
+  <span><i class="chip c-bad"></i>需處理 <b id="s-bad">0</b></span>
+</div>
+
+<div class="wrap">
+  <div id="list"></div>
+
+  <!-- 自動評分 -->
+  <div class="score">
+    <div class="hd">自動評分結果（依你逐項勾選即時計算）
+      <small>85↑ 可認真出價　│　70–84 可考慮但確認風險　│　60–69 謹慎評估　│　60↓ 先不要急</small>
+    </div>
+    <div class="total">
+      <span style="font-weight:700">綜合評分</span>
+      <span class="t-num"><span id="tScore">0</span><small> / 100</small></span>
+    </div>
+    <div class="cover" id="cover"></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="advice" id="advice"></div>
+  </div>
+
+  <!-- 留資 -->
+  <div class="contact" id="contact">
+    <div class="hd">
+      <h2>留下聯絡方式・專人為您把關</h2>
+      <p>填寫後可由專人協助實價比對、貸款試算與看屋陪同，資料僅供聯繫使用。</p>
+    </div>
+    <div class="form">
+      <div class="fg">
+        <label>稱呼 / 姓名 <span class="req">*</span></label>
+        <input type="text" id="f-name" placeholder="例：王先生 / 林小姐">
+      </div>
+      <div class="fg">
+        <label>聯絡電話</label>
+        <input type="tel" id="f-phone" placeholder="例：0912-345-678">
+      </div>
+      <div class="fg">
+        <label>LINE ID</label>
+        <input type="text" id="f-line" placeholder="例：your_line_id">
+        <div class="hint">電話與 LINE 至少留一項，方便我們與您聯繫。</div>
+      </div>
+      <div class="fg">
+        <label>是否有買屋需求？ <span class="req">*</span></label>
+        <div class="radios" id="r-need">
+          <label><input type="radio" name="need" value="有，近期想買"><span>有，近期想買</span></label>
+          <label><input type="radio" name="need" value="還在考慮"><span>還在考慮</span></label>
+          <label><input type="radio" name="need" value="只是先了解"><span>只是先了解</span></label>
+        </div>
+      </div>
+      <div class="fg">
+        <label>是否希望業務專人聯繫服務？ <span class="req">*</span></label>
+        <div class="radios" id="r-contact">
+          <label><input type="radio" name="want" value="希望，請與我聯繫"><span>希望，請聯繫我</span></label>
+          <label><input type="radio" name="want" value="暫時不需要"><span>暫時不需要</span></label>
+        </div>
+      </div>
+      <button class="submit" id="btnSubmit">送出諮詢</button>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+
+  <div class="notice" id="cfgNotice" style="display:none">
+    ⚠️ 尚未設定後端網址：請開啟本檔，將最上方 <b>GAS_URL</b> 換成你的 Google Apps Script 部署網址，留資才會寫入試算表。（目前送出僅為展示）
+  </div>
+
+  <footer>
+    <div class="brand">謙澄不動產</div>
+    購屋諮詢專線 02-7756-2211<br>
+    本檢查表僅供購屋評估參考，實際交易請以專業地政士、銀行與官方資料為準。
+  </footer>
+</div>
+
+<script>
+/* ===== 設定區：把下面網址換成你的 Apps Script 部署網址 ===== */
+const GAS_URL = "https://script.google.com/macros/s/AKfycby9PFAIa5BFevdkELO4I-U5cCix8ybPWVuPy83P0rA72_9Wgpvuy7QFn3Li29F56WV_/exec";
+/* ========================================================= */
+
+const CATS = [
+ {t:"一、購屋目的（先想清楚再看房）", items:[
+  [1,"符合未來 5 年生活需求","坪數、房數、地點能撐過工作與家庭變化 5 年以上","列出未來 5 年規劃自評"],
+  [2,"家庭成員是否會變化","是否結婚、生子、長輩同住，預留彈性空間","與家人討論"],
+  [3,"定位明確：自住／置產／過渡","目的不同，選物件與預算策略完全不同","釐清主要購屋目的"],
+  [4,"未來是否容易轉手","地段、總價帶、坪數是否為市場主流、好脫手","看區域成交量與產品稀有度"],
+ ]},
+ {t:"二、預算與貸款（買得起也活得好）", items:[
+  [5,"總價在能力範圍內","以議價後含車位總價計算，而非開價","房貸試算"],
+  [6,"可貸成數","一般 7~8 成；屋齡、地段、收入都會影響","請銀行先初步估價"],
+  [7,"自備款是否足夠","頭期（2~3 成）＋稅費＋裝潢＋預備金","試算總需求"],
+  [8,"月付金佔收入比","≤ 收入 1/3 安全；1/3~1/2 偏緊；>1/2 危險","房貸試算"],
+  [9,"隱形成本是否估入","契稅、印花稅、代書費、仲介費、首期管理費、火險地震險","約總價 1~2%"],
+  [10,"銀行估價","估價 ≥ 成交價較安全，差太多要自補差額","請銀行／房仲協助估價"],
+  [11,"保留緊急預備金","留約 6 個月生活與還款緩衝，勿全壓頭期","試算"],
+ ]},
+ {t:"三、地點與生活機能（住得慣，分時段看）", items:[
+  [12,"交通易達性","捷運實際步行 ≤10 分、公車班次密、尖峰不嚴重塞","實地走一次、查通勤時間"],
+  [13,"生活機能","步行 10 分內有超商、超市、醫療","實地走查"],
+  [14,"學區是否符合需求","符合需求並確認設籍年限、是否額滿","各縣市教育局學區查詢"],
+  [15,"嫌惡設施查核","周邊無變電所、宮廟、加油站、基地台、特種行業、墳墓","白天／晚上／雨天各看一次＋地圖"],
+  [16,"夜間回家安全感","回家動線明亮、人流正常、無死角","晚上實地走一次"],
+  [17,"區域未來題材","重劃、捷運延伸、都更等增值題材，留意負面開發","查市府都市計畫與新聞"],
+  [18,"天然災害潛勢","非高潛勢淹水／土壤液化、遠離活動斷層","NCDR dmap.ncdr.nat.gov.tw、液化 liquid.net.tw"],
+ ]},
+ {t:"四、社區與管理（千金買鄰）", items:[
+  [19,"有無管理員／保全","有管理較保值，收發與安全較佳","現場詢問"],
+  [20,"管理費合理","每坪在行情內、收繳率高","問管理室、看規約"],
+  [21,"公設比可接受","≤30% 佳、30~35% 尚可、>35% 偏高應議價","看權狀／不動產說明書"],
+  [22,"公共空間整潔","梯間、地下室、垃圾區乾淨無異味，逃生梯無堆放","現場查看"],
+  [23,"漏水／壁癌／磁磚剝落","公共區與外牆無滲水、裂痕、剝落","現場查看"],
+  [24,"社區戶數規模","過少分攤高、過多較複雜，依需求評估","問戶數與棟別"],
+  [25,"管委會運作正常","有開會紀錄、財務透明、公共基金充足","看佈告欄會議紀錄與財報"],
+  [26,"重大修繕紀錄","近年是否有電梯、外牆、防水大修或待修","問管委會／管理室"],
+ ]},
+ {t:"五、室內屋況（核心，務必逐項看）", items:[
+  [27,"採光充足","主要空間白天不需開燈","白天看屋"],
+  [28,"通風良好","對流順暢、無悶濕霉味","現場感受"],
+  [29,"格局方正","少畸零空間、動線順、得房率高","看平面圖＋現場"],
+  [30,"樑柱是否影響使用","無大樑壓床、壓沙發等難用情形","現場查看"],
+  [31,"廁所是否開窗","有對外窗較不潮濕，暗廁需特別注意","現場查看"],
+  [32,"廚房是否好用","動線、收納、瓦斯與排煙是否順","現場查看"],
+  [33,"漏水痕跡","天花板、窗框、牆角無水漬","現場＋雨後看更準"],
+  [34,"壁癌","牆面無白色結晶、起泡、剝落","現場查看"],
+  [35,"異味","無霉味、菸味、寵物味、管線臭味","現場查看"],
+  [36,"水壓是否正常","同時開水龍頭、沖馬桶水量仍穩定","現場實測"],
+  [37,"電線、管線是否老舊","老屋注意是否需全換、總開關安培是否足","看電箱、問屋齡"],
+ ]},
+ {t:"六、產權與法律（買得安，建議由專業協助）", items:[
+  [38,"建物權狀坪數","與現況、不動產說明書一致","謄本／權狀"],
+  [39,"主建物坪數占比","室內實坪占比合理","不動產說明書"],
+  [40,"附屬建物登記","陽台等登記方式清楚","說明書／謄本"],
+  [41,"土地持分","持分比例合理","謄本"],
+  [42,"使用分區","住宅區較單純，且與實際用途相符","各縣市都發局分區查詢"],
+  [43,"增建／違建風險","有無頂加、外推、夾層（拆除與貸款風險）","現場＋建物測量成果圖＋違建查報"],
+  [44,"占用或被占用","無越界建築、無被鄰地占用","地籍圖／土地複丈"],
+  [45,"抵押／限制登記","確認設定狀況、有無查封、假扣押","全國地政電子謄本系統"],
+  [46,"凶宅／海砂／輻射／傾斜","屋主切結＋查詢；71~73 年建物留意輻射","輻射 ramdar.nusc.gov.tw 0800-076-678、海砂氯離子檢測"],
+ ]},
+ {t:"七、價格與行情（買得有根據）", items:[
+  [47,"本案開價","記錄開價，作為議價起點","—"],
+  [48,"社區近期成交價","對比同社區近一年單價（扣車位）","實價登錄 lvr.land.moi.gov.tw"],
+  [49,"周邊同類型成交價","對比鄰近同屋齡、同類型物件","實價登錄"],
+  [50,"銀行估價支撐","估價能支撐成交價較安全","請銀行估價"],
+  [51,"是否高於行情太多","高於合理區間要有理由，否則議價","比對實登扣車位後單價"],
+  [52,"低於行情的理由","太便宜要查清楚原因（瑕疵／急售／產權）","追問＋查證"],
+  [53,"未來轉手價支撐","主流產品、地段佳較有支撐","看區域成交量"],
+ ]},
+];
+
+const SCORE = [
+ ["地點條件",20,"交通、機能、學區、嫌惡設施、安全感、未來題材"],
+ ["預算安全",20,"貸款成數、月付比、自備款與預備金是否充足"],
+ ["屋況條件",15,"採光通風、格局、漏水壁癌、水壓管線"],
+ ["社區管理",15,"管理費、公設比、整潔、管委會與修繕紀錄"],
+ ["產權安全",15,"謄本、抵押、增建、凶宅／海砂／輻射等風險"],
+ ["價格合理性",15,"與實價登錄、銀行估價比較，是否合理、有轉手支撐"],
+];
+
+const OPTS=[["✓ 良好","ok"],["△ 待確認","warn"],["✗ 需處理","bad"],["— 不適用","na"]];
+const state={}; // id -> {status, note}
+
+// build checklist
+const list=document.getElementById('list');
+CATS.forEach(c=>{
+  const cat=document.createElement('div');cat.className='cat';
+  const h=document.createElement('div');h.className='cat-h';h.textContent=c.t;cat.appendChild(h);
+  c.items.forEach(([num,name,rule,how])=>{
+    state[num]={status:'',note:''};
+    const it=document.createElement('div');it.className='item';
+    it.innerHTML=`<div class="top"><div class="num">${num}</div><h3>${name}</h3></div>
+      <div class="meta"><b>怎麼算 OK：</b>${rule}<div class="how"><b>查詢方式：</b>${how}</div></div>
+      <div class="opts" data-num="${num}"></div>
+      <div class="note"><input type="text" placeholder="備註（選填）" data-note="${num}"></div>`;
+    const opts=it.querySelector('.opts');
+    OPTS.forEach(([label,key])=>{
+      const b=document.createElement('div');b.className='opt';b.textContent=label;b.dataset.key=key;
+      b.onclick=()=>{
+        const cur=state[num].status;
+        opts.querySelectorAll('.opt').forEach(o=>o.className='opt');
+        if(cur===key){state[num].status='';}
+        else{state[num].status=key;b.classList.add('sel-'+key);}
+        tally();
+      };
+      opts.appendChild(b);
+    });
+    it.querySelector('[data-note]').oninput=e=>state[num].note=e.target.value;
+    cat.appendChild(it);
+  });
+  list.appendChild(cat);
+});
+
+const NAME_BY_NUM={};
+CATS.forEach(c=>c.items.forEach(([num,name])=>NAME_BY_NUM[num]=name));
+const TOTAL_ITEMS=Object.keys(state).length;
+const BAND_LABEL={good:'可認真出價',fair:'可考慮確認風險',warn:'謹慎評估',bad:'先不要急'};
+function bandKey(t){return t>=85?'good':t>=70?'fair':t>=60?'warn':'bad';}
+const ADVICE={
+  good:['條件整體良好，可進入出價與議價階段。','出價前再確認：銀行估價是否支撐成交價、貸款成數與每月負擔。','簽約前務必請地政士／代書檢視謄本、產權與不動產說明書。','若仍有勾選「✗ 需處理」的項目，請先釐清再下斡旋。'],
+  fair:['物件有潛力，但有幾項關鍵風險要先確認清楚再決定。','把所有「△ 待確認」逐一查證：實價登錄、謄本、嫌惡設施、屋況。','用查到的問題當議價籌碼，爭取合理空間。','重大瑕疵（漏水／壁癌／海砂／輻射／違建）務必釐清，必要時請專業檢測。'],
+  warn:['風險偏高，別被現場氣氛或話術推著走。','先列出最不能接受的 2～3 個問題，逐一確認能否解決。','預算與貸款再算一次，確認月付不超過收入 1/3。','建議多看幾間同類型物件比較後再做決定。'],
+  bad:['目前條件不建議貿然出手。','重新檢視購屋目的、預算上限與可貸成數是否務實。','若仍喜歡此物件，把所有「✗ 需處理」釐清、能改善後再考慮。','多累積看屋經驗、比對行情，避免衝動下訂。']
+};
+function counts(){let ok=0,warn=0,bad=0,na=0;Object.values(state).forEach(s=>{if(s.status==='ok')ok++;else if(s.status==='warn')warn++;else if(s.status==='bad')bad++;else if(s.status==='na')na++;});return {ok:ok,warn:warn,bad:bad,na:na};}
+function computeScore(c){const ans=c.ok+c.warn+c.bad;return ans>0?Math.round((c.ok+c.warn*0.5)/ans*100):0;}
+function renderAdvice(t){
+  const k=bandKey(t);
+  const risks=Object.keys(state).filter(n=>state[n].status==='bad').map(n=>n+'. '+NAME_BY_NUM[n]);
+  let html='<div class="adv-tips"><b>給你的建議提醒</b><ul>'+ADVICE[k].map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+  if(risks.length){
+    html+='<div class="adv-risk"><b>⚠ 優先釐清：你標記為「需處理」的 '+risks.length+' 項</b><ul>'+risks.map(r=>'<li>'+r+'</li>').join('')+'</ul></div>';
+  }
+  document.getElementById('advice').innerHTML=html;
+}
+function tally(){
+  const c=counts();
+  document.getElementById('s-ok').textContent=c.ok;
+  document.getElementById('s-warn').textContent=c.warn;
+  document.getElementById('s-bad').textContent=c.bad;
+  calcScore();
+}
+function calcScore(){
+  const c=counts();const ans=c.ok+c.warn+c.bad;const t=computeScore(c);
+  document.getElementById('tScore').textContent=t;
+  document.getElementById('cover').textContent= ans===0
+    ? '尚未開始勾選——請逐項點選狀態，系統會自動算出評分與提醒。'
+    : ('已評估 '+ans+' / '+TOTAL_ITEMS+' 項（✓良好 '+c.ok+'・△待確認 '+c.warn+'・✗需處理 '+c.bad+(c.na?'・—不適用 '+c.na:'')+'）；評分＝(良好＋待確認×0.5)÷已評估。');
+  const v=document.getElementById('verdict');
+  let txt,bg,fg;
+  if(ans===0){txt='請開始逐項勾選…';bg='#eef1f5';fg='#6b7280';}
+  else if(t>=85){txt='🟢 '+t+' 分：可以認真出價';bg='#e7f5ee';fg='#2e7d52';}
+  else if(t>=70){txt='🔵 '+t+' 分：可考慮，但要確認關鍵風險';bg='#e8f0fb';fg='#1d4e89';}
+  else if(t>=60){txt='🟠 '+t+' 分：謹慎評估，不要被氣氛推著走';bg='#fdf2e3';fg='#c9821a';}
+  else{txt='🔴 '+t+' 分：建議先不要急著買';bg='#fbeae8';fg='#c0392b';}
+  v.textContent=txt;v.style.background=bg;v.style.color=fg;
+  renderAdvice(t);
+}
+calcScore();
+
+// radio styling
+function bindRadios(group){
+  const labels=document.querySelectorAll('#'+group+' label');
+  labels.forEach(l=>l.onclick=()=>{labels.forEach(x=>x.classList.remove('checked'));l.classList.add('checked');});
+}
+bindRadios('r-need');bindRadios('r-contact');
+
+if(!GAS_URL||GAS_URL.indexOf('PASTE_YOUR')>=0||GAS_URL.indexOf('script.google')<0){
+  document.getElementById('cfgNotice').style.display='block';
+}
+
+// submit
+document.getElementById('btnSubmit').onclick=async function(){
+  const name=document.getElementById('f-name').value.trim();
+  const phone=document.getElementById('f-phone').value.trim();
+  const line=document.getElementById('f-line').value.trim();
+  const need=(document.querySelector('input[name=need]:checked')||{}).value||'';
+  const want=(document.querySelector('input[name=want]:checked')||{}).value||'';
+  const msg=document.getElementById('msg');msg.className='msg';
+  if(!name){return showMsg('err','請填寫稱呼／姓名。');}
+  if(!phone&&!line){return showMsg('err','電話與 LINE 請至少留一項。');}
+  if(!need){return showMsg('err','請選擇是否有買屋需求。');}
+  if(!want){return showMsg('err','請選擇是否希望專人聯繫。');}
+
+  const c=counts();const ans=c.ok+c.warn+c.bad;const total=computeScore(c);
+  if(ans===0){return showMsg('err','請先逐項勾選檢查表，系統才能自動評分。');}
+
+  const payload={action:'submit',version:'完整版',name,phone,line,
+    hasNeed:need,wantContact:want,score:total,
+    summary:`良好${c.ok}/待確認${c.warn}/需處理${c.bad}　評分${total}/100（${BAND_LABEL[bandKey(total)]}）`,
+    details:JSON.stringify({checklist:state})};
+
+  const btn=this;btn.disabled=true;btn.textContent='送出中…';
+  try{
+    if(GAS_URL && GAS_URL.indexOf('script.google')>=0){
+      await fetch(GAS_URL,{method:'POST',body:JSON.stringify(payload),redirect:'follow'});
+    }else{ await new Promise(r=>setTimeout(r,600)); }
+    showMsg('ok','✅ 已送出！我們會盡快與您聯繫，感謝您的填寫。');
+    btn.textContent='已送出 ✓';
+  }catch(err){
+    showMsg('err','送出失敗，請稍後再試或直接來電聯繫。');
+    btn.disabled=false;btn.textContent='送出諮詢';
+  }
+  function noop(){}
+};
+function showMsg(type,text){const m=document.getElementById('msg');m.className='msg '+type;m.textContent=text;m.scrollIntoView({behavior:'smooth',block:'center'});}
+</script>
+</body>
+</html>
